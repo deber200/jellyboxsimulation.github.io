@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>JELLY BOX ULTRA: OVERDRIVE</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+
+  <!-- Tactical Crosshair & Impact FX -->
+  <div id="crosshair">
+    <div class="ch-ring"></div>
+    <div class="ch-dot"></div>
+    <div class="ch-hit" id="chHit"></div>
+  </div>
+  <div id="flashOverlay"></div>
+  <div id="vignetteOverlay"></div>
+  <div id="floatingPopups"></div>
+
+  <!-- Top Bar -->
+  <header id="topBar">
+    <div class="brand-cluster">
+      <div class="brand-badge">
+        <span class="brand-star">★</span>
+        <div>
+          <div class="brand-title">JELLY BOX ULTRA</div>
+          <div class="brand-sub">OVERDRIVE EDITION</div>
+        </div>
+      </div>
+      <div class="mode-switcher">
+        <button class="mode-btn active" id="modeSandboxBtn" data-mode="sandbox">🧪 Sandbox</button>
+        <button class="mode-btn" id="modeArcadeBtn" data-mode="arcade">★ Arcade</button>
+        <button class="mode-btn" id="modeFreemanBtn" data-mode="freeman">🏃 Free Man</button>
+      </div>
+    </div>
+
+    <!-- Center Boss Bar & Wave Banner -->
+    <div id="bossHud" class="hidden">
+      <div class="boss-header">
+        <span class="boss-title" id="bossTitle">👑 MEGA KING JELLY</span>
+        <span class="boss-hp-num" id="bossHpText">100%</span>
+      </div>
+      <div class="boss-bar-track"><div class="boss-bar-fill" id="bossBarFill"></div></div>
+    </div>
+
+    <!-- Right Controls -->
+    <div class="top-actions">
+      <div class="stat-pill" id="jellyCountPill">Jellies: <strong id="jellyCountText">1</strong></div>
+      <button class="icon-btn" id="photoCamBtn" title="Freeze-Frame Photo Cam (O)">⏸️</button>
+      <button class="icon-btn" id="slowMoBtn" title="0.2x Slow-Mo">⏱️</button>
+      <button class="icon-btn" id="zeroGBtn" title="Zero Gravity (G)">🪐</button>
+      <button class="icon-btn" id="muteBtn" title="Toggle Sound">🔊</button>
+      <button class="icon-btn primary" id="studioToggleBtn" title="Open Studio Settings">🎛️ Studio</button>
+    </div>
+  </header>
+
+  <!-- Arcade HUD -->
+  <aside id="arcadeHud" class="hidden">
+    <div class="arcade-card">
+      <div class="arcade-row">
+        <span class="arcade-label">WAVE</span>
+        <span class="arcade-val" id="waveText">1</span>
+      </div>
+      <div class="arcade-row">
+        <span class="arcade-label">SCORE</span>
+        <span class="arcade-val" id="scoreText">0</span>
+      </div>
+      <div class="arcade-row">
+        <span class="arcade-label">BEST</span>
+        <span class="arcade-val gold" id="highScoreText">0</span>
+      </div>
+      <div class="overdrive-box">
+        <div class="od-header">
+          <span>OVERDRIVE [Q]</span>
+          <span id="overdrivePctText">0%</span>
+        </div>
+        <div class="od-track"><div class="od-fill" id="overdriveBarFill"></div></div>
+      </div>
+    </div>
+    <div class="style-card" id="styleCard">
+      <div class="style-grade" id="styleGrade">D</div>
+      <div class="style-meta">
+        <div class="style-word" id="styleWord">DOPE</div>
+        <div class="style-combo" id="comboText">0 HITS</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Hydraulic Press Live Gauge -->
+  <div id="pressGauge" class="hidden">
+    <div class="gauge-title">INDUSTRIAL PRESS</div>
+    <div class="gauge-readout"><span id="pressTonnage">0.0</span> <small>TONS</small></div>
+    <div class="gauge-sub"><span id="pressPsi">0</span> PSI</div>
+    <div class="gauge-track"><div class="gauge-fill" id="pressBarFill"></div></div>
+  </div>
+
+  <!-- Wave / Obliteration Banner -->
+  <div id="waveBanner" class="hidden">
+    <div id="waveBannerTitle">WAVE 1</div>
+    <div id="waveBannerSub">OBLITERATE THE JELLIES</div>
+  </div>
+
+  <div id="obliterateToast" class="hidden">
+    <span class="toast-star">★</span>
+    <span id="obliterateToastText">JELLY OBLITERATED!</span>
+    <span class="toast-count" id="obliterateCountText">×1</span>
+  </div>
+
+  <!-- Empty Arena Respawn CTA -->
+  <button id="respawnCta" class="hidden">✨ Spawn Fresh Jelly</button>
+
+  <!-- Sandbox / Arcade Bottom Weapon Dock -->
+  <nav id="weaponDock">
+    <div class="dock-group">
+      <button class="tool-btn active" data-tool="grab" title="Grab & Whip">✋<span>Grab</span></button>
+      <button class="tool-btn" data-tool="poke" title="Poke">👉<span>Poke</span></button>
+      <button class="tool-btn star-tool" data-tool="starbeam" title="Infinite Star Beam (B)">★<span>Beam ∞</span></button>
+      <button class="tool-btn" data-tool="lightning" title="Lightning Strike (L)">⚡<span>Bolt</span></button>
+      <button class="tool-btn" data-tool="tornado" title="Tornado Vortex (T)">🌪️<span>Tornado</span></button>
+      <button class="tool-btn" data-tool="meteor" title="Meteor Shower (M)">☄️<span>Meteor</span></button>
+      <button class="tool-btn cryo-tool" data-tool="cryo" title="Cryo Freeze Ray (C)">❄️<span>Cryo</span></button>
+      <button class="tool-btn pulse-tool" data-tool="pulse" title="Sonic Repel Pulse (N)">🌊<span>Pulse</span></button>
+      <button class="tool-btn" data-tool="blackhole" title="Black Hole Vortex">🕳️<span>Hole</span></button>
+      <button class="tool-btn" data-tool="blaster" title="Chrome Ball Blaster">⚪<span>Blaster</span></button>
+    </div>
+    <div class="dock-divider"></div>
+    <div class="dock-group">
+      <button class="action-btn" id="pressBtn" title="Toggle Hydraulic Press">🏗️<span>Press</span></button>
+      <button class="action-btn" id="bassDropBtn" title="808 Bass Drop">🔊<span>Bass</span></button>
+      <button class="action-btn overdrive-btn" id="supernovaBtn" title="Supernova Overdrive (Q)">💥<span>Nova</span></button>
+      <button class="action-btn" id="spawnJellyBtn" title="Spawn Jelly">➕<span>Spawn</span></button>
+      <button class="action-btn" id="resetBtn" title="Reset Arena">🔄<span>Reset</span></button>
+    </div>
+  </nav>
+
+  <!-- Free Man Mode HUD & Ability Dock -->
+  <div id="freemanHud" class="hidden">
+    <div class="fm-status-card">
+      <div class="fm-hero-title">⚡ FIT STICK HERO</div>
+      <div class="fm-badges">
+        <span class="fm-badge" id="fmFlightBadge">GROUND</span>
+        <span class="fm-badge aura" id="fmAuraBadge">AURA OFF</span>
+        <span class="fm-badge carry" id="fmCarryBadge">HANDS FREE</span>
+      </div>
+      <div class="fm-hint">
+        <b>WASD</b> Move · <b>Right-Drag</b> Orbit · <b>Space</b> Jump/Fly · <b>LMB/J</b> Punch · <b>RMB/K</b> Kick · <b>E</b> Grab/Stack
+      </div>
+    </div>
+
+    <div class="fm-dock">
+      <button class="fm-btn" id="fmPunchBtn" title="3-Hit Punch Combo (J / LMB)">🥊<span>Punch [J]</span></button>
+      <button class="fm-btn" id="fmKickBtn" title="Spinning Power Kick (K / RMB)">🦵<span>Kick [K]</span></button>
+      <button class="fm-btn" id="fmPickupBtn" title="Pick Up / Stack Jelly (E)">🤲<span>Grab [E]</span></button>
+      <button class="fm-btn flight" id="fmFlightBtn" title="Toggle 3D Flight (F)">🪽<span>Fly [F]</span></button>
+      <button class="fm-btn beam" id="fmBeamBtn" title="Hold for Hyper Beam (Q)">⚡<span>Beam [Q]</span></button>
+      <button class="fm-btn" id="fmDashBtn" title="Sonic Dash (Z / Shift)">💨<span>Dash [Z]</span></button>
+      <button class="fm-btn" id="fmSlamBtn" title="Shockwave Slam (X)">💥<span>Slam [X]</span></button>
+      <button class="fm-btn aura" id="fmAuraBtn" title="Super Aura Overdrive (V)">🔥<span>Aura [V]</span></button>
+      <button class="fm-btn" id="fmOrbBtn" title="Spirit Plasma Orb (U)">🌀<span>Orb [U]</span></button>
+      <button class="fm-btn" id="fmCycloneBtn" title="Cyclone Uppercut (H)">🌪️<span>Cyclone [H]</span></button>
+      <button class="fm-btn" id="fmBlinkBtn" title="Flash Blink Strike (B)">🎯<span>Blink [B]</span></button>
+      <button class="fm-btn" id="fmSpawnBtn" title="Spawn Jelly (R)">➕<span>Jelly [R]</span></button>
+      <button class="fm-btn" id="fmTowerBtn" title="Stack Jelly Tower (T)">🗼<span>Tower [T]</span></button>
+      <button class="fm-btn boss" id="fmBossBtn" title="Summon King Jelly Boss (Y)">👑<span>Boss [Y]</span></button>
+    </div>
+  </div>
+
+  <!-- Collapsible Studio Drawer -->
+  <aside id="studioDrawer" class="closed">
+    <div class="drawer-header">
+      <h2>🎛️ JELLY STUDIO</h2>
+      <button class="close-btn" id="closeStudioBtn">✕</button>
+    </div>
+    <div class="drawer-scroll">
+      <section class="ctrl-section">
+        <h3>Flavor</h3>
+        <div class="chip-grid" id="flavorGrid"></div>
+      </section>
+
+      <section class="ctrl-section">
+        <h3>Mold Shape</h3>
+        <div class="chip-grid" id="moldGrid">
+          <button class="chip active" data-mold="cube">🧊 Cube</button>
+          <button class="chip" data-mold="pudding">🍮 Pudding</button>
+          <button class="chip" data-mold="tower">🗼 Tower</button>
+          <button class="chip" data-mold="star">⭐ Star</button>
+        </div>
+      </section>
+
+      <section class="ctrl-section">
+        <h3>3D Inclusions</h3>
+        <div class="chip-grid" id="inclusionGrid">
+          <button class="chip active" data-inc="bubbles">🫧 Bubbles</button>
+          <button class="chip" data-inc="boba">🧋 Boba</button>
+          <button class="chip" data-inc="gold">✨ Gold</button>
+          <button class="chip" data-inc="glitter">💎 Glitter</button>
+          <button class="chip" data-inc="fruit">🍓 Fruit</button>
+        </div>
+      </section>
+
+      <section class="ctrl-section">
+        <h3>Thermal State</h3>
+        <div class="chip-grid" id="thermalGrid">
+          <button class="chip active" data-thermal="normal">🌡️ Normal</button>
+          <button class="chip" data-thermal="cryo">❄️ Cryo</button>
+          <button class="chip" data-thermal="melt">🔥 Melt</button>
+          <button class="chip" data-thermal="flubber">🟢 Flubber</button>
+        </div>
+      </section>
+
+      <section class="ctrl-section">
+        <h3>Lighting Stage</h3>
+        <div class="chip-grid" id="stageGrid">
+          <button class="chip active" data-stage="cyber">🌌 Cyber</button>
+          <button class="chip" data-stage="studio">📸 Studio</button>
+          <button class="chip" data-stage="sunset">🌅 Sunset</button>
+          <button class="chip" data-stage="void">🕳️ Void</button>
+        </div>
+      </section>
+
+      <section class="ctrl-section">
+        <h3>Physics Lab</h3>
+        <label class="slider-row">
+          <span>Stiffness</span>
+          <input type="range" id="stiffnessSlider" min="0.12" max="0.65" step="0.01" value="0.34" />
+        </label>
+        <label class="slider-row">
+          <span>Wobble Bounce</span>
+          <input type="range" id="bounceSlider" min="0.2" max="0.98" step="0.01" value="0.82" />
+        </label>
+        <label class="slider-row">
+          <span>Gravity</span>
+          <input type="range" id="gravitySlider" min="-35" max="-5" step="1" value="-22" />
+        </label>
+      </section>
+    </div>
+  </aside>
+
+  <!-- Three.js r128 (works directly from local file:// without CORS errors) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
